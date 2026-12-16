@@ -34,7 +34,7 @@ def _resolve_policy(spec: str, device: str = "cpu"):
         return make_bot(key.lower()), key.lower()
     if key.lower().startswith("rl:"):
         ckpt = Path(key[3:])
-        return RLPolicy.from_checkpoint(ckpt, device=device, deterministic=False), "ppo_rl"
+        return RLPolicy.from_checkpoint(ckpt, device=device, deterministic=True), "ppo_rl"
     if key.lower() == "llm":
         return LLMGeneralPolicy(), "llm_general"
     raise typer.BadParameter(
@@ -199,7 +199,7 @@ def replay(
 
 @app.command()
 def train(
-    timesteps: int = typer.Option(300_000, help="Total squad-steps for PPO league training."),
+    timesteps: int = typer.Option(600_000, help="Total squad-steps for PPO league training."),
     seed: int = typer.Option(42, help="Training random seed."),
     output_dir: Path = typer.Option(Path("results"), help="Output directory."),
     device: str | None = typer.Option(None, help="Torch device ('cuda' or 'cpu')."),
@@ -268,7 +268,7 @@ def showdown(
         raise typer.Exit(code=1)
 
     cfg = load_config(overrides={"llm": {"model": model}} if model else None)
-    rl_pol = RLPolicy.from_checkpoint(checkpoint, device="cpu", deterministic=False)
+    rl_pol = RLPolicy.from_checkpoint(checkpoint, device="cpu", deterministic=True)
     llm_pol = LLMGeneralPolicy(llm_cfg=cfg.llm)
 
     res = run_showdown(
