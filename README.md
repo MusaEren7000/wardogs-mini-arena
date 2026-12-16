@@ -53,6 +53,9 @@ arena showdown --provider ollama --model qwen3:4b --checkpoint results/checkpoin
 # Or with Anthropic Messages API:
 set ANTHROPIC_API_KEY=your-key-here   # PowerShell: $env:ANTHROPIC_API_KEY="your-key-here"
 arena showdown --provider anthropic --checkpoint results/checkpoints/ppo_best.pt --best-bot rusher --matches-per-perm 2
+
+# 8. Launch the interactive Streamlit web dashboard
+streamlit run src/arena/app.py
 ```
 
 Run tests & linter:
