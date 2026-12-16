@@ -11,6 +11,7 @@ __pycache__/
 .env
 .llm_cache/
 
-# Large model checkpoints and raw replays
+# Intermediate checkpoints and raw replays (keep ppo_best.pt tracked for instant reproduction)
 results/checkpoints/*.pt
+!results/checkpoints/ppo_best.pt
 results/replays/*.json
