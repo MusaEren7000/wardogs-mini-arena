@@ -147,25 +147,25 @@ Our first 300k-step PPO run (48 updates, purely team-shared reward, stochastic e
 
 Implemented in [`src/arena/llm/`](src/arena/llm/): every `N = 5` ticks, the battlefield state is compressed into a ~300-token tactical briefing (`format_briefing`), validated with Pydantic (`GeneralOrders`), cached on disk by SHA-256 prompt hash (`.llm_cache/`), tracked for token/USD cost, and protected by a safe rule-based fallback on malformed JSON or errors. Supports both the **Anthropic Messages API** (`--provider anthropic`, default) and **local Ollama** (`--provider ollama`).
 
-**Live 12-Match Rotated-Seat Showdown** (all 6 seat permutations × 2 reps, running local `ollama:qwen3:4b` 100% on RTX 3060 GPU at **\$0.00** cost):
+**Live 12-Match Rotated-Seat Showdowns** (all 6 seat permutations × 2 reps, running 100% on RTX 3060 GPU at **\$0.00** cost):
 
-| Strategy | Matches | Wins | Win Rate (95% Wilson CI) | Avg Score | Final Cash | Hot Zone % |
+| Showdown Run (12 matches each) | Rusher | PPO-RL | LLM General | LLM Avg Score | LLM Fallbacks | LLM Hot Zone % |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Rusher** | 12 | 7 | **58.3%** `[32.0, 80.7]` | 73.2 | \$195,200 | 57.9% |
-| **PPO-RL** | 12 | 5 | **41.7%** `[19.3, 68.0]` | 69.5 | \$173,717 | 57.0% |
-| **LLM General (`qwen3:4b`)** | 12 | 0 | **0.0%** `[0.0, 24.3]` | 27.9 | \$124,650 | 35.8% |
+| **`ollama:qwen3:4b`** (4B) | 7 / 12 (58.3%) | 5 / 12 (41.7%) | 0 / 12 (0.0%) | 27.9 pts | 26 / 144 (18.1%) | 35.8% |
+| **`ollama:gemma3:12b`** (12B) | 8 / 12 (66.7%) | 4 / 12 (33.3%) | 0 / 12 (0.0%) | **36.7 pts** | **1 / 171 (0.6%)** | 27.2% |
 
-- **Telemetry:** `144` LLM calls, `81,600` input / `27,975` output tokens, `26` Pydantic/schema fallbacks (`18.1%` fallback rate), `\$0.00` local cost (~2.1 s/call on RTX 3060).
+- **Latest (`gemma3:12b`) telemetry:** `171` GPU calls (~3.74 s/call), `100,203` input / `19,664` output tokens, `1` fallback (`0.6%`), `\$0.00` local cost. `Rusher` (`84.8` avg pts) and `PPO-RL` (`84.4` avg pts) finished just 0.4 points apart on average; `gemma3:12b` finished richer in cash (`\$134.4k`) than `PPO-RL` (`\$126.0k`).
 
 <p align="center">
   <img src="results/showdown_winrates.png" alt="Final Showdown: PPO-RL vs LLM General vs Rusher" width="65%" />
 </p>
 
-**Why the LLM General Sounded Brilliant—and Still Lost 0–12 (Honest Negative Result):**
-- Real logged rationale from `results/llm_rationales.json`:
-  > *"Squad 0 moves to secure Hot Zone for 2x control presence and cash; Squad 1 shifts to outer zone to avoid overextension; Squad 2 advances to tower for strategic positioning; Squads 3 and 4 flank enemies to apply crossfire defense penalty; Squad 5 buys heavy for future combat."*
-- **Eloquent over-splitting violates Lanchester's Square Law:** `qwen3:4b` loved giving every squad a distinct "textbook" role (1 Hot Zone, 1 Outer Zone, 1 Tower even with towers disabled, 1 HQ resupply, 2 flanking) and repeatedly ordered cheap Light kits (*"buy light armor to counter enemy pressure"*). Against `Rusher` and `PPO-RL` concentrating 4–6 Heavy/Medium squads into the 2× Hot Zone, its scattered squads were eliminated piecemeal.
-- **Independent confirmation of the Three-Team Reversal:** Because the weaker 4B LLM averaged only 27.9 points, the 3-way showdown partially collapsed into a 1v1 Hot-Zone slugfest between `Rusher` and `PPO-RL`—and just like our 900-match matrix predicted, `Rusher` narrowly edged `PPO-RL` (`7–5`, overlapping 95% CIs). Testing larger frontier models via `--provider anthropic` is a one-command follow-up.
+**Scaling Finding — 3× Larger Model Fixed JSON & Sounded Smarter, Yet Still Went 0–12 (Honest Negative Result):**
+- Scaling from 4B (`qwen3:4b`) to 12B (`gemma3:12b`) cut schema fallbacks **30×** (18.1% → 0.6%) and raised average score **+32%** (27.9 → 36.7 pts).
+- Compare real logged rationales:
+  - `qwen3:4b`: *"Squad 0 moves to secure Hot Zone... Squad 1 shifts to outer zone... Squad 2 advances to tower... Squads 3 and 4 flank enemies... Squad 5 buys heavy."* (classic over-splitting, violating Lanchester's Square Law)
+  - `gemma3:12b`: *"Concentrate all squads in the Hot Zone to maximize presence and cash gain while leveraging the 2x multiplier."*
+- Even when `gemma3:12b` **verbally diagnosed** force concentration, it still only sustained **27.2% Hot Zone time** (vs 57.6% for `PPO-RL` and 57.7% for `Rusher`) due to 5-tick order lag, mid-match regrouping/retreats, and lighter engagement uptime. Because both local LLMs averaged 28–37 pts, the 3-way showdown partially collapsed into a near-1v1 Hot-Zone slugfest between `Rusher` and `PPO-RL`—independently confirming our Phase 4 Three-Team Reversal. Frontier models can be tested in one command via `--provider anthropic`.
 
 ---
 

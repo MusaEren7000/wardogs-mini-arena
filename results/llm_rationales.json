@@ -1,12 +1,12 @@
 {
   "provider": "ollama",
-  "model": "qwen3:4b",
+  "model": "gemma3:12b",
   "matches": 12,
-  "api_calls": 144,
+  "api_calls": 171,
   "cache_hits": 0,
-  "fallbacks": 26,
-  "input_tokens": 81600,
-  "output_tokens": 27975,
+  "fallbacks": 1,
+  "input_tokens": 100203,
+  "output_tokens": 19664,
   "estimated_cost_usd": 0.0,
   "cost_per_match_usd": 0.0,
   "sample_rationales": [
@@ -15,350 +15,350 @@
       "tick": 0,
       "team_id": 1,
       "cached": false,
-      "rationale": "All squads should immediately move to the hot zone to maximize control presence and cash payouts, as the hot zone provides 2x control presence and 2x cash payouts, which is critical for winning the simulation."
+      "rationale": "Aggressively securing the Hot Zone early provides a significant advantage in points and cash."
     },
     {
       "seed": 2790008,
       "tick": 5,
       "team_id": 1,
       "cached": false,
-      "rationale": "All squads should move into Hot Zone to maximize control presence and cash payouts while exploiting the 2x multiplier, as the current zone relocation timing (20t) allows for immediate positioning advantage."
+      "rationale": "Consolidate our presence in the Hot Zone and regroup a fallen squad while maintaining control."
     },
     {
       "seed": 2790008,
       "tick": 10,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 and 1 move into Hot Zone for immediate control presence boost, Squad 2 and 4 reposition to outer zone for safer movement, Squad 3 retreats to HQ for safety, and Squad 5 flanks Enemy A to exploit crossfire defense penalty."
+      "rationale": "Concentrating forces in the Hot Zone will maximize control presence and cash gain while securing the relocation."
     },
     {
       "seed": 2790008,
       "tick": 15,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 1 is already in hot zone but needs to secure the center for potential crossfire defense, while flanking enemy A creates a tactical advantage to disrupt their position."
+      "rationale": "Concentrate force in the Hot Zone to maximize points and cash while securing the area."
     },
     {
       "seed": 2790008,
       "tick": 20,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move two squads into Hot Zone for immediate control presence boost, reinforce tower defense, and reposition outer squads to counter enemy flanking while securing light weapons for rapid response."
+      "rationale": "Concentrate forces in the Hot Zone for doubled presence and cash while securing outer perimeters."
     },
     {
       "seed": 2790008,
       "tick": 25,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 and 2 move to Hot Zone for immediate cash and control presence boost, while squads 1, 3, 4 retreat to Outer Zone to avoid crossfire penalties and conserve cash; Squad 5 flanks Enemy A to exploit their weak position."
+      "rationale": "Consolidate Hot Zone presence while repositioning outer squads for flanking opportunities and HQ defense."
     },
     {
       "seed": 2790008,
       "tick": 30,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 moves to secure hot zone for 2x control presence and cash payouts, while squads 1-3 reposition to exploit enemy weaknesses; squads 4-5 upgrade to counter enemy threats."
+      "rationale": "Prioritize Hot Zone control for maximum score and cash advantage, leveraging the zone relocation."
     },
     {
       "seed": 2790008,
       "tick": 35,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 and 4/5 move into Hot Zone for 2x control presence and cash payouts, while Squad 3 flanks Enemy A to exploit crossfire defense penalty and Squad 2 moves to tower for strategic positioning."
+      "rationale": "Concentrate all squads in the Hot Zone to maximize presence and cash gain while leveraging the 2x multiplier."
     },
     {
       "seed": 2790008,
       "tick": 40,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move S0 to secure Hot Zone for 2x control presence and cash, S1 to outer zone to avoid crossfire, S2 to tower for defense, S3 to flank enemy A to disrupt their combat, S4 to HQ for resupply, and S5 to flank enemy B to apply crossfire penalty."
+      "rationale": "Consolidate Hot Zone presence while flanking squads reposition to exploit the zone relocation."
     },
     {
       "seed": 2790008,
       "tick": 45,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move all squads to Hot Zone for 2x control presence and cash payouts while flanking enemy A to disrupt their combat advantage."
+      "rationale": "Concentrating all squads in the Hot Zone maximizes control presence and cash gain while exploiting the relocation."
+    },
+    {
+      "seed": 2790008,
+      "tick": 50,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Consolidate Hot Zone presence while reinforcing and flanking opportunities arise."
+    },
+    {
+      "seed": 2790008,
+      "tick": 55,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate force in the Hot Zone to maximize presence and cash gain while supporting S3's engagement."
+    },
+    {
+      "seed": 2790008,
+      "tick": 60,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Consolidate presence around the Hot Zone and reposition outer squads to support."
+    },
+    {
+      "seed": 2790008,
+      "tick": 65,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate force in the Hot Zone to maximize score and cash while maintaining outer zone presence."
+    },
+    {
+      "seed": 2790008,
+      "tick": 70,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Consolidate Hot Zone presence while flanking squads prepare to exploit Red's weakened position."
     },
     {
       "seed": 2790039,
       "tick": 0,
       "team_id": 1,
       "cached": false,
-      "rationale": "All squads should move to the hot zone to maximize control presence and cash payouts immediately, as the hot zone provides 2x control presence and 2x cash payouts, which is critical for early scoring."
+      "rationale": "Aggressively securing the Hot Zone early maximizes control presence and potential cash gain."
     },
     {
       "seed": 2790039,
       "tick": 5,
       "team_id": 1,
       "cached": false,
-      "rationale": "All squads should move into Hot Zone to maximize control presence (2x) and cash payouts while maintaining combat readiness."
+      "rationale": "Consolidate our presence in the Hot Zone while repositioning squads to flank and support from the outer zone."
     },
     {
       "seed": 2790039,
       "tick": 10,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 2 flanks Green to exploit their weaker presence, Squad 3 flanks Red to target their higher cash, Squad 5 buys light armor to counter potential flanking threats while maintaining hot zone control."
+      "rationale": "Concentrate force on the Hot Zone to rapidly gain control and cash while leveraging its doubled presence and payout."
+    },
+    {
+      "seed": 2790039,
+      "tick": 15,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate forces in the Hot Zone to capitalize on its scoring and cash bonuses while Green and Red are engaged."
     },
     {
       "seed": 2790039,
       "tick": 20,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move squad 0 to Hot Zone for immediate 2x control presence gain, flank enemy A to disrupt their combat, and secure squad 4 in Hot Zone to prevent enemy flanking while maintaining cash for future buys."
+      "rationale": "Concentrate force in the Hot Zone for doubled presence and cash while securing outer zone for fallback."
     },
     {
       "seed": 2790039,
       "tick": 25,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash, while squads 3 and 4 flank enemies to exploit crossfire defense penalty and disrupt enemy combat."
+      "rationale": "Consolidate presence in the Hot Zone to capitalize on its scoring and cash bonuses while securing outer zone positions."
+    },
+    {
+      "seed": 2790039,
+      "tick": 30,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate force in the Hot Zone to maximize cash and presence while securing outer zone for fallback and flanking opportunities."
+    },
+    {
+      "seed": 2790039,
+      "tick": 35,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate force on the Hot Zone for maximum score and cash while maintaining outer zone presence."
     },
     {
       "seed": 2790039,
       "tick": 40,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash; Squad 1 shifts to outer zone to avoid overextension; Squad 2 advances to tower for strategic positioning; Squads 3 and 4 flank enemies to apply crossfire defense penalty; Squad 5 buys heavy for future combat."
+      "rationale": "Prioritize Hot Zone control for increased score and cash while repositioning outer squads for flanking opportunities."
+    },
+    {
+      "seed": 2790039,
+      "tick": 45,
+      "team_id": 1,
+      "cached": false,
+      "rationale": "Concentrate force on the Hot Zone for maximum score and cash gain while maintaining outer zone presence."
     },
     {
       "seed": 2790039,
       "tick": 50,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move S0 to Hot Zone for immediate control presence boost, S1/S2/S4 to Outer Zone to secure flanking positions, S3 to HQ for safety, and S5 to buy light armor to counter enemy pressure."
+      "rationale": "Prioritize Hot Zone control for maximum points and cash while maintaining outer zone presence for flanking opportunities."
     },
     {
       "seed": 2790039,
       "tick": 55,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move all squads to outer zone to avoid crossfire penalties while securing hot zone control for 2x cash and presence bonuses."
+      "rationale": "Concentrate force in the Hot Zone to maximize points and cash while maintaining outer zone presence."
     },
     {
       "seed": 2790039,
       "tick": 60,
       "team_id": 1,
       "cached": false,
-      "rationale": "Squad 0 moves to hot zone for immediate control presence boost, squad 2 flanks enemy A to exploit crossfire defense penalty, and squads 4/5 buy light/medium to replenish cash for sustained combat."
+      "rationale": "Consolidate Hot Zone presence while repositioning light squads to the outer zone for flanking opportunities and resource gathering."
     },
     {
       "seed": 2790039,
       "tick": 65,
       "team_id": 1,
       "cached": false,
-      "rationale": "Move all non-HQ squads to outer zones to reduce exposure while fortifying the hot zone to counter enemy pressure and buying light armor for immediate defense."
+      "rationale": "Prioritize Hot Zone control to gain points and cash while securing outer zone presence."
     },
     {
       "seed": 2790071,
       "tick": 0,
       "team_id": 2,
       "cached": false,
-      "rationale": "All squads should move into the hot zone to maximize control presence and cash payouts immediately, as the hot zone provides 2x control presence and 2x cash payouts, which is critical for winning the game."
+      "rationale": "Aggressively securing the Hot Zone early maximizes control presence and potential cash gains."
     },
     {
       "seed": 2790071,
       "tick": 5,
       "team_id": 2,
       "cached": false,
-      "rationale": "All squads should move into Hot Zone to maximize control presence (2x) and cash payouts while maintaining defensive positioning against the active A vs B clash."
+      "rationale": "Concentrating all forces in the Hot Zone maximizes control presence and cash income while exploiting the enemy's divided attention."
     },
     {
       "seed": 2790071,
       "tick": 10,
       "team_id": 2,
       "cached": false,
-      "rationale": "All squads should move into Hot Zone to maximize control presence and cash payouts, as Hot Zone provides 2x control presence and 2x cash payouts, which is critical for scoring the win."
+      "rationale": "Concentrate force in the Hot Zone to maximize score and cash while maintaining presence."
     },
     {
       "seed": 2790071,
       "tick": 15,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash payouts, while squads 3 and 4 flank enemies to exploit crossfire defense penalty and disrupt enemy combat. Squad 5 buys light loadout to maintain mobility for potential flanking."
+      "rationale": "Concentrate forces in the Hot Zone to maximize score and cash while maintaining outer zone presence."
     },
     {
       "seed": 2790071,
       "tick": 20,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash, while flanking enemies to exploit crossfire defense penalty and disrupt enemy combat."
+      "rationale": "Concentrate forces in the Hot Zone to maximize control presence and cash gain while securing outer zone flanks."
+    },
+    {
+      "seed": 2790071,
+      "tick": 25,
+      "team_id": 2,
+      "cached": false,
+      "rationale": "Concentrate forces in the Hot Zone to maximize score and cash while securing the outer zone as a fallback."
     },
     {
       "seed": 2790071,
       "tick": 30,
       "team_id": 2,
       "cached": false,
-      "rationale": "Move S0 and S2 into Hot Zone for 2x control presence and cash payouts while S3 fortifies to counter enemy clashes, S1 and S4 move out to avoid overexposure, and S5 buys light armor for future engagements."
+      "rationale": "Consolidate the Hot Zone presence while reinforcing and flanking opportunities arise."
     },
     {
       "seed": 2790071,
       "tick": 35,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 and 2 move to Hot Zone for 2x control presence and cash payouts; Squad 3 resupplies at HQ to maintain cash; Squad 5 flanks Red to exploit crossfire defense penalty."
+      "rationale": "Concentrate force in the Hot Zone to capitalize on its score and cash multipliers while securing a presence."
     },
     {
       "seed": 2790071,
       "tick": 40,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 and 2 move to Hot Zone for immediate control presence boost, Squad 1 and 4 shift to Outer Zone to avoid overextension, Squad 3 repositions to HQ for resupply, and Squad 5 flanks Red to exploit crossfire defense penalty."
+      "rationale": "Consolidate our presence in the Hot Zone while flanking support moves to the outer zone."
     },
     {
       "seed": 2790071,
       "tick": 45,
       "team_id": 2,
       "cached": false,
-      "rationale": "Move all squads to secure hot zone for 2x control presence and cash payouts while mitigating third-party flanking risks."
+      "rationale": "Concentrate force in the Hot Zone to maximize score and cash while securing our outer zone presence."
     },
     {
       "seed": 2790071,
       "tick": 50,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 2 flanks Red to exploit their weak position, Squad 3 flanks Blue to target their high presence, and Squad 5 buys heavy for future defense while others reposition for optimal control."
+      "rationale": "Consolidate our presence in the Hot Zone while flanking squads reposition to secure outer zone control and deny Blue's advantage."
     },
     {
       "seed": 2790071,
       "tick": 55,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 and 2 are already in HOT_ZONE with high combat presence; moving them to HOT_ZONE ensures maximum control presence and cash payouts while maintaining pressure on enemy positions."
+      "rationale": "Concentrate force in the Hot Zone to capitalize on its bonuses and disrupt the ongoing A vs. B clash."
     },
     {
-      "seed": 2790102,
-      "tick": 0,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "All squads should move to the hot zone to maximize control presence and cash payouts, as the hot zone provides 2x control presence and 2x cash payouts, which is critical for early game scoring."
-    },
-    {
-      "seed": 2790102,
-      "tick": 5,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "All squads should move into Hot Zone to maximize control presence and cash payouts, as Hot Zone provides 2x control presence and 2x cash payouts, which is critical for scoring the win."
-    },
-    {
-      "seed": 2790102,
-      "tick": 10,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash, while flanking enemies to exploit crossfire defense penalty and maintain pressure."
-    },
-    {
-      "seed": 2790102,
-      "tick": 20,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Move all squads to secure Hot Zone for 2x control presence and cash payouts while minimizing crossfire risk from third-party flanking."
-    },
-    {
-      "seed": 2790102,
-      "tick": 25,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Prioritize securing Hot Zone for 2x control presence and cash payouts while maintaining defensive positioning against enemy clashes."
-    },
-    {
-      "seed": 2790102,
-      "tick": 30,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Squad 0 and 2 are already in HOT_ZONE with high presence, so move them to secure the hot zone for 2x control presence and cash. Squads 1, 3, 4, and 5 are in outer zones with low presence, so move them to outer zones to avoid crossfire penalties and maintain cash for potential flanking."
-    },
-    {
-      "seed": 2790102,
-      "tick": 40,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Squad 0 and 2 are already in HOT_ZONE with high combat presence; moving them to HOT_ZONE ensures maximum control presence and cash payouts while securing the front lines against enemy flanking."
-    },
-    {
-      "seed": 2790102,
-      "tick": 45,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Squad 0 moves to Hot Zone for 2x control presence and cash; Squads 1-2 shift to Outer Zone to avoid third-partying penalties and secure flanking positions; Squad 3 moves to HQ to stabilize the front line."
-    },
-    {
-      "seed": 2790102,
-      "tick": 50,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Move squad 0 to Hot Zone for 2x control presence and cash, flank enemy A to exploit their weaker position, and purchase upgrades to strengthen the squad for future engagements."
-    },
-    {
-      "seed": 2790102,
-      "tick": 55,
-      "team_id": 2,
-      "cached": false,
-      "rationale": "Squad 0,1,4 move to Hot Zone for 2x control presence and cash payouts; Squad 2 shifts to Outer Zone to avoid overextension; Squad 3 resupplies at HQ for cash; Squad 5 flanks Enemy A to exploit crossfire defense penalty."
-    },
-    {
-      "seed": 2790102,
+      "seed": 2790071,
       "tick": 60,
       "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash, while flanking enemy A and B to exploit crossfire defense penalty and disrupt their combat positions."
+      "rationale": "Concentrate force in the Hot Zone to maximize score and cash while securing outer zone presence."
     },
     {
-      "seed": 2790102,
+      "seed": 2790071,
       "tick": 65,
       "team_id": 2,
       "cached": false,
-      "rationale": "Move all squads into Hot Zone to maximize 2x control presence and cash payouts while securing the center for potential crossfire defense."
+      "rationale": "Consolidate Hot Zone presence while repositioning outer squads for flanking opportunities and zone control."
     },
     {
-      "seed": 2790131,
+      "seed": 2790071,
+      "tick": 70,
+      "team_id": 2,
+      "cached": false,
+      "rationale": "Concentrating forces in the Hot Zone will maximize points and cash while securing a critical advantage."
+    },
+    {
+      "seed": 2790071,
+      "tick": 75,
+      "team_id": 2,
+      "cached": false,
+      "rationale": "Consolidate Hot Zone presence while flanking support moves to the outer zone to exploit Red's engagement with Blue."
+    },
+    {
+      "seed": 2790071,
+      "tick": 80,
+      "team_id": 2,
+      "cached": false,
+      "rationale": "Concentrate forces in the Hot Zone to maximize score and cash while supporting outer zone presence."
+    },
+    {
+      "seed": 2790102,
       "tick": 0,
-      "team_id": 0,
+      "team_id": 2,
       "cached": false,
-      "rationale": "All squads should move to Hot Zone to maximize control presence and cash payouts immediately, as Hot Zone provides 2x control presence and 2x cash payouts, which is critical for early scoring."
+      "rationale": "Aggressively securing the Hot Zone early maximizes presence and cash flow."
     },
     {
-      "seed": 2790131,
+      "seed": 2790102,
       "tick": 5,
-      "team_id": 0,
+      "team_id": 2,
       "cached": false,
-      "rationale": "All squads except S5 should move into Hot Zone to maximize control presence (2x) and cash payouts while S5 flanks to avoid crossfire penalty."
+      "rationale": "Consolidate our presence and defend the Hot Zone while A and B are engaged."
     },
     {
-      "seed": 2790131,
+      "seed": 2790102,
       "tick": 10,
-      "team_id": 0,
+      "team_id": 2,
       "cached": false,
-      "rationale": "Move all squads to secure Hot Zone for 2x control presence and cash, while flanking Blue to exploit crossfire defense penalty."
+      "rationale": "Aggressively secure the Hot Zone to capitalize on its score and cash multipliers while Blue is distracted by Red."
     },
     {
-      "seed": 2790131,
+      "seed": 2790102,
       "tick": 15,
-      "team_id": 0,
+      "team_id": 2,
       "cached": false,
-      "rationale": "Squad 0 moves to secure Hot Zone for 2x control presence and cash payouts; Squad 1 shifts to Outer Zone to avoid overextension; Squad 2 moves to Tower for defensive positioning; Squads 3 and 4 flank enemies to exploit crossfire defense penalty; Squad 5 holds to maintain pressure."
-    },
-    {
-      "seed": 2790131,
-      "tick": 25,
-      "team_id": 0,
-      "cached": false,
-      "rationale": "Flank both enemies to exploit crossfire defense penalty while securing hot zone control for cash advantage."
-    },
-    {
-      "seed": 2790131,
-      "tick": 35,
-      "team_id": 0,
-      "cached": false,
-      "rationale": "Squad 0 and 1 are already in HOT_ZONE but need to secure it for 2x control presence and cash; Squad 2 and 4 should move to outer zone to avoid overextending; Squad 5 flanks enemy A to exploit the crossfire defense penalty."
-    },
-    {
-      "seed": 2790131,
-      "tick": 40,
-      "team_id": 0,
-      "cached": false,
-      "rationale": "Move all squads into Hot Zone to maximize control presence and cash payouts while securing the center for potential crossfire defense."
+      "rationale": "Consolidate Hot Zone presence and reposition outer squads for flanking opportunities while maintaining a strong defensive line."
     }
   ]
 }
