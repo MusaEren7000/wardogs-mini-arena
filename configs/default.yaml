@@ -1,0 +1,96 @@
+# Wardogs Mini-Arena — Default Simulation & Experiment Configuration
+# All numeric parameters are explicit assumptions (public Wardogs values are not published).
+# Unofficial fan project. Not affiliated with BULKHEAD or Team17.
+
+map:
+  grid_size: 32             # 32x32 cells
+  cell_size_m: 500          # 500 m per cell -> 16x16 km total map
+  zone_size: 4              # 4x4 cells -> 2x2 km Control Zone
+  hot_zone_size: 2          # 2x2 cells -> 1x1 km Hot Zone inside Control Zone
+  zone_margin: 6            # Keep zone away from map border / HQs
+  min_relocate_dist: 6.0    # Minimum center shift when Control Zone relocates
+  max_cover: 0.35           # Maximum terrain cover bonus [0, max_cover]
+
+match:
+  num_teams: 3              # Red (0), Blue (1), Green (2)
+  squads_per_team: 6        # 6 squads per team = 18 squads total
+  squad_size: 5             # 5 players per squad -> 90 players total
+  tick_seconds: 30          # 1 tick = 30 seconds of simulated match time
+  win_score: 100.0          # First team to 100 points wins
+  max_ticks: 200            # Hard cap (100 minutes game time) so matches always terminate
+  zone_relocate_interval: 25 # Zone relocates every 25 ticks (12.5 min)
+  respawn_ticks: 2          # Ticks before a wiped squad respawns at HQ
+  enable_towers: false      # Optional tower mechanic (off by default)
+  tower_hold_ticks: 3       # Consecutive ticks to capture a tower
+  tower_buff_ticks: 8       # Duration of unlocked team ability
+  tower_buff_mult: 1.15     # +15% combat power while tower buff is active
+
+scoring:
+  base_points_per_tick: 2.5 # Base points awarded to the single leading team in the zone
+  dominance_bonus_max: 1.5  # Extra points/tick scaled by presence margin (capped)
+  hot_zone_presence_mult: 2.0 # Players inside Hot Zone count double for zone control
+
+economy:
+  start_cash_per_player: 10000.0   # $10,000 starting cash per player ($50,000/squad)
+  loadout_costs:                   # Per-player kit cost (basic fallback is $0 when broke)
+    light: 1500.0
+    medium: 4500.0
+    heavy: 9000.0
+  transport_cost: 1000.0           # Squad cost to use vehicle transport (+speed)
+  fortify_cost: 1000.0             # Squad cost to build fortifications
+  hold_income_per_player: 400.0    # Cash/tick per alive player in Outer Zone
+  kill_reward: 1200.0              # Cash per enemy player eliminated
+  revive_reward: 500.0             # Cash per teammate revived
+  transport_reward_per_player: 300.0 # Cash per player delivered into the zone from outside
+  hot_zone_cash_mult: 2.0          # Cash payouts are doubled in the Hot Zone
+
+combat:
+  combat_range: 2.2         # Cells (~1.1 km) engagement radius
+  base_lethality: 0.24      # Base Lanchester hit rate per effective power ratio
+  tier_power:               # Offensive multiplier per loadout tier (0=Light, 1=Med, 2=Heavy)
+    light: 0.85
+    medium: 1.25
+    heavy: 1.75
+  tier_defense:             # Defensive durability multiplier per tier
+    light: 0.90
+    medium: 1.15
+    heavy: 1.45
+  tier_speed:               # Base movement in cells/tick (before vehicle transport)
+    light: 3
+    medium: 2
+    heavy: 2
+  transport_speed_bonus: 2  # Extra cells/tick when vehicle transport is active
+  fortify_step: 0.5         # Fortification added per FORTIFY action
+  fortify_max: 1.0          # Maximum fortification level
+  fortify_defense_bonus: 0.45 # Extra defensive multiplier at max fortification
+  crossfire_penalty: 0.25   # Defense penalty when attacked by BOTH enemy teams (third-partying)
+  revive_prob: 0.35         # Probability a damaged non-wiped squad revives 1 player when holding
+
+rl:
+  seed: 42
+  total_timesteps: 300000   # Squad-steps of PPO experience (180k-400k runs fast on RTX 3060)
+  num_envs: 16              # Parallel simulated matches
+  rollout_steps: 64         # Match ticks collected per update per env
+  learning_rate: 0.0003
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_coef: 0.2
+  ent_coef: 0.015
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  update_epochs: 4
+  minibatch_size: 512
+  hidden_dim: 128
+  self_play_prob: 0.40      # Fraction of league opponents sampled from RL snapshots/self-play
+  snapshot_interval: 10     # Save policy snapshot to league every N updates
+  eval_interval: 10         # Evaluate against scripted bots every N updates
+  eval_matches: 30          # Matches per opponent lineup during periodic eval
+
+llm:
+  model: "claude-3-5-haiku-latest" # Cheap, fast default Anthropic model
+  order_interval: 5         # Query LLM general once every N ticks
+  max_tokens: 512
+  temperature: 0.2
+  cache_dir: ".llm_cache"
+  input_cost_per_mtok: 0.80 # USD per million input tokens (Haiku 3.5 estimate)
+  output_cost_per_mtok: 4.00 # USD per million output tokens (Haiku 3.5 estimate)

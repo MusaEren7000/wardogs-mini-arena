@@ -1,0 +1,16 @@
+# Python / virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets / local caches
+.env
+.llm_cache/
+
+# Large checkpoints (keep summary results & lightweight assets tracked if desired)
+results/checkpoints/*.pt
+results/replays/*.json

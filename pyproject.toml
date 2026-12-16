@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wardogs-mini-arena"
+version = "0.1.0"
+description = "Standalone three-team tactical squad simulation, tournament suite, RL league, and LLM general inspired by Wardogs mechanics."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "pydantic>=2.6",
+    "typer>=0.12",
+    "rich>=13.0",
+    "gymnasium>=0.29",
+    "pettingzoo>=1.24",
+    "torch>=2.1",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+    "pandas>=2.1",
+    "scipy>=1.12",
+    "anthropic>=0.34",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "ipykernel>=6.29",
+]
+
+[project.scripts]
+arena = "arena.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arena"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
