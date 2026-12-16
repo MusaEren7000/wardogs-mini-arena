@@ -55,7 +55,7 @@ set ANTHROPIC_API_KEY=your-key-here   # PowerShell: $env:ANTHROPIC_API_KEY="your
 arena showdown --provider anthropic --checkpoint results/checkpoints/ppo_best.pt --best-bot rusher --matches-per-perm 2
 
 # 8. Launch the interactive Streamlit web dashboard
-streamlit run src/arena/app.py
+python -m streamlit run src/arena/app.py
 ```
 
 Run tests & linter:
