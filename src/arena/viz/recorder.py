@@ -63,8 +63,9 @@ def record_match(
         rationales: dict[int, str] = {}
         for t_id, pol in enumerate(policies):
             actions[t_id * s_per_t : (t_id + 1) * s_per_t] = pol.act(sim, t_id)
-            if hasattr(pol, "last_rationale") and getattr(pol, "last_rationale"):
-                rationales[t_id] = str(getattr(pol, "last_rationale"))
+            rationale = getattr(pol, "last_rationale", "")
+            if rationale:
+                rationales[t_id] = str(rationale)
         info = sim.step(actions)
         frames.append(
             _snapshot_frame(

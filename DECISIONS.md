@@ -46,3 +46,15 @@ Every non-obvious modeling, algorithmic, and engineering choice is logged here s
 - **What:** Every `N=5` ticks, compress the 32×32 map into a compact tactical briefing (~350 tokens) and ask the Anthropic model for per-squad discrete orders + a one-sentence rationale, validated via Pydantic. On malformed JSON, invalid action names, or API errors, fall back gracefully to a safe rule-based heuristic and log the fallback rate.
 - **Why:** Calling an LLM every tick is slow and expensive; calling every 5 ticks mirrors a real commander issuing high-level squad orders while squads execute between briefings. Caching by `(model, prompt_hash)` keeps repeated evaluation reproducible and cheap.
 - **Alternatives:** Free-form text parsing (fragile); per-tick per-squad LLM calls (30× higher token cost and latency).
+
+## D09 — Zero-Sum Terminal Win Bonus + Relative Score-Delta Shaping for 3-Team RL
+- **What:** Every squad on team `t` receives team-shared reward `0.06 * Δscore_t - 0.03 * max(Δscore_enemy) + 0.006 * kills_t - 0.005 * deaths_t`, plus a zero-sum terminal bonus (`+5.0` for winning, `-2.5` for losing).
+- **Why:** In 3-team games, naive kill rewards produce passive farming or suicidal brawling. Subtracting the *leading* enemy's score delta teaches the RL agent to deny whoever is closest to 100 points, while the `+5.0 / -2.5` terminal signal ensures winning the match outweighs intermediate shaping.
+- **Alternatives:** Pure sparse terminal reward `+1 / 0` (slower convergence across 50–100 tick horizons); per-squad private kill reward (induces greedy selfish behavior that abandons the Control Zone).
+
+## D10 — Diagnosing and Fixing First PPO Run (Per-Squad Credit Assignment + CPU Snapshots + Deterministic Eval)
+- **What:** After our initial 300k-step PPO run reached 94.4% win rate vs Random but only 3.4% in the scripted-bot league, we diagnosed three bottlenecks: (1) only 48 gradient updates (`rollout_steps=64` with LR decaying to 0 too early), (2) purely team-shared rewards caused severe multi-agent credit assignment ambiguity across 6 squads, and (3) evaluating stochastically injected ~15% random action noise (`BUY_LIGHT` / `MOVE_HQ`) mid-match. We updated PPO to add minimal objective-aligned per-squad shaping (Hot/Outer Zone presence + zone approach delta, with zero hand-coded loadout or third-party rewards so those stay emergent), kept tiny self-play snapshot policies on CPU to avoid PCIe overhead, increased to ~195 updates (`600k` squad-steps, `rollout_steps=32`), and used greedy argmax evaluation (`deterministic=True`).
+- **Why:** Fixes multi-agent credit assignment and sample efficiency while keeping tactical discoveries (loadout economy, fortification, entry timing, third-partying) genuinely emergent from the win objective.
+- **Alternatives:** Behavior cloning / imitation warm-start from Rusher (rejected because we want RL to discover strategy from scratch, not imitate a script).
+
+

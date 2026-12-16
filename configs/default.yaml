@@ -68,10 +68,10 @@ combat:
 
 rl:
   seed: 42
-  total_timesteps: 300000   # Squad-steps of PPO experience (180k-400k runs fast on RTX 3060)
+  total_timesteps: 600000   # Squad-steps of PPO experience (~195 updates)
   num_envs: 16              # Parallel simulated matches
-  rollout_steps: 64         # Match ticks collected per update per env
-  learning_rate: 0.0003
+  rollout_steps: 32         # Match ticks collected per update per env
+  learning_rate: 0.0005
   gamma: 0.99
   gae_lambda: 0.95
   clip_coef: 0.2
@@ -81,10 +81,10 @@ rl:
   update_epochs: 4
   minibatch_size: 512
   hidden_dim: 128
-  self_play_prob: 0.40      # Fraction of league opponents sampled from RL snapshots/self-play
-  snapshot_interval: 10     # Save policy snapshot to league every N updates
-  eval_interval: 10         # Evaluate against scripted bots every N updates
-  eval_matches: 30          # Matches per opponent lineup during periodic eval
+  self_play_prob: 0.45      # Fraction of league opponents sampled from RL snapshots/self-play
+  snapshot_interval: 15     # Save policy snapshot to league every N updates
+  eval_interval: 20         # Evaluate against scripted bots every N updates
+  eval_matches: 18          # Matches per opponent lineup during periodic eval
 
 llm:
   model: "claude-3-5-haiku-latest" # Cheap, fast default Anthropic model

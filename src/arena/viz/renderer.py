@@ -396,10 +396,10 @@ def render_replay_gif(
         fig.text(
             0.5,
             0.052,
-            "Dot size & number = alive players  |  Gold rim = Heavy kit  |  Dotted ring = Fortified  |  Starburst = Combat",
+            "Dot size = alive  |  Gold rim = Heavy kit  |  Dotted ring = Fortified  |  Starburst = Combat",
             ha="center",
             color=MUTED_TEXT,
-            fontsize=10.5,
+            fontsize=9.5,
             fontweight="bold",
         )
         fig.text(

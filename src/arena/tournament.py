@@ -85,7 +85,7 @@ def run_round_robin(
                 policy_cache[(perm[1], 1)],
                 policy_cache[(perm[2], 2)],
             )
-            for rep in range(matches_per_perm):
+            for _rep in range(matches_per_perm):
                 m_seed = seed + match_idx
                 summary, _ = run_match(pols, cfg=active_cfg, seed=m_seed, sim=sim)
 
