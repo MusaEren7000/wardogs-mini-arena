@@ -57,4 +57,10 @@ Every non-obvious modeling, algorithmic, and engineering choice is logged here s
 - **Why:** Fixes multi-agent credit assignment and sample efficiency while keeping tactical discoveries (loadout economy, fortification, entry timing, third-partying) genuinely emergent from the win objective.
 - **Alternatives:** Behavior cloning / imitation warm-start from Rusher (rejected because we want RL to discover strategy from scratch, not imitate a script).
 
+## D11 — Dual LLM Backend: Anthropic SDK + Local Ollama Structured Output
+- **What:** Keep Anthropic Messages API (`ANTHROPIC_API_KEY`) as the default cloud backend in `LLMGeneralPolicy`, and add an optional `--provider ollama` backend using Ollama's native JSON-schema constrained decoding (`format=GeneralOrders.model_json_schema()`) validated by the exact same Pydantic `GeneralOrders` model.
+- **Why:** Enables reproducible, \$0-cost live LLM General showdowns locally on a consumer GPU (RTX 3060 12 GB running `ministral-3:8b`) with zero API rate limits while preserving cloud Anthropic compatibility.
+- **Alternatives:** Free-tier cloud APIs with aggressive per-minute rate limits (slows down 12-match rotated-seat showdowns); paid API only (blocks zero-cost local reproduction).
+
+
 

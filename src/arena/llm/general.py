@@ -93,9 +93,71 @@ class LLMGeneralPolicy(TeamPolicy):
 
     def _cache_path(self, briefing: str) -> Path:
         h = hashlib.sha256(
-            f"{self.llm_cfg.model}\n{SYSTEM_PROMPT}\n{briefing}".encode()
+            f"{self.llm_cfg.provider}\n{self.llm_cfg.model}\n{SYSTEM_PROMPT}\n{briefing}".encode()
         ).hexdigest()
         return self.cache_dir / f"{h}.json"
+
+    def _call_provider(self, briefing: str) -> tuple[str, int, int, float]:
+        """Dispatch to Anthropic SDK or local Ollama and return `(raw_text, in_tok, out_tok, cost_usd)`."""
+        provider = self.llm_cfg.provider.lower().strip()
+        if provider == "ollama":
+            import ollama
+
+            client = self._injected_client if self._injected_client is not None else ollama
+            kwargs: dict[str, Any] = {
+                "model": self.llm_cfg.model,
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": briefing},
+                ],
+                "format": "json",
+                "options": {
+                    "temperature": self.llm_cfg.temperature,
+                    "num_predict": self.llm_cfg.max_tokens,
+                },
+            }
+            if self._injected_client is None:
+                kwargs["think"] = False
+            try:
+                resp = client.chat(**kwargs)
+            except TypeError:
+                kwargs.pop("think", None)
+                resp = client.chat(**kwargs)
+            if isinstance(resp, dict):
+                raw_text = str(resp.get("message", {}).get("content", ""))
+                in_tok = int(resp.get("prompt_eval_count") or 0)
+                out_tok = int(resp.get("eval_count") or 0)
+            else:
+                msg = getattr(resp, "message", None)
+                raw_text = str(getattr(msg, "content", "") or "")
+                in_tok = int(getattr(resp, "prompt_eval_count", 0) or 0)
+                out_tok = int(getattr(resp, "eval_count", 0) or 0)
+            return raw_text, in_tok, out_tok, 0.0
+
+        if provider == "anthropic":
+            client = self._get_client()
+            resp = client.messages.create(
+                model=self.llm_cfg.model,
+                max_tokens=self.llm_cfg.max_tokens,
+                temperature=self.llm_cfg.temperature,
+                system=SYSTEM_PROMPT,
+                messages=[{"role": "user", "content": briefing}],
+            )
+            usage = getattr(resp, "usage", None)
+            in_tok = int(getattr(usage, "input_tokens", 0) or 0)
+            out_tok = int(getattr(usage, "output_tokens", 0) or 0)
+            cost = (
+                (in_tok / 1_000_000.0) * self.llm_cfg.input_cost_per_mtok
+                + (out_tok / 1_000_000.0) * self.llm_cfg.output_cost_per_mtok
+            )
+            text_blocks = [
+                getattr(blk, "text", "")
+                for blk in getattr(resp, "content", [])
+                if getattr(blk, "text", "")
+            ]
+            return "\n".join(text_blocks), in_tok, out_tok, cost
+
+        raise ValueError(f"Unsupported LLM provider '{self.llm_cfg.provider}'. Use 'anthropic' or 'ollama'.")
 
     def _query_llm(self, briefing: str, tick: int, team_id: int) -> GeneralOrders | None:
         cache_file = self._cache_path(briefing)
@@ -118,30 +180,12 @@ class LLMGeneralPolicy(TeamPolicy):
                 pass
 
         try:
-            client = self._get_client()
-            resp = client.messages.create(
-                model=self.llm_cfg.model,
-                max_tokens=self.llm_cfg.max_tokens,
-                temperature=self.llm_cfg.temperature,
-                system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": briefing}],
-            )
+            raw_text, in_tok, out_tok, cost_usd = self._call_provider(briefing)
             self.stats.api_calls += 1
-
-            usage = getattr(resp, "usage", None)
-            in_tok = int(getattr(usage, "input_tokens", 0) or 0)
-            out_tok = int(getattr(usage, "output_tokens", 0) or 0)
             self.stats.input_tokens += in_tok
             self.stats.output_tokens += out_tok
-            self.stats.estimated_cost_usd += (
-                (in_tok / 1_000_000.0) * self.llm_cfg.input_cost_per_mtok
-                + (out_tok / 1_000_000.0) * self.llm_cfg.output_cost_per_mtok
-            )
+            self.stats.estimated_cost_usd += cost_usd
 
-            text_blocks = [
-                getattr(blk, "text", "") for blk in getattr(resp, "content", []) if getattr(blk, "text", "")
-            ]
-            raw_text = "\n".join(text_blocks)
             json_str = _strip_json_fences(raw_text)
             parsed = GeneralOrders.model_validate_json(json_str)
 
@@ -150,6 +194,7 @@ class LLMGeneralPolicy(TeamPolicy):
                 cache_file.write_text(
                     json.dumps(
                         {
+                            "provider": self.llm_cfg.provider,
                             "model": self.llm_cfg.model,
                             "parsed": parsed.model_dump(),
                             "input_tokens": in_tok,
@@ -280,6 +325,7 @@ def run_showdown(
 
     # Save rationales & cost stats
     llm_report = {
+        "provider": llm_policy.llm_cfg.provider,
         "model": llm_policy.llm_cfg.model,
         "matches": match_idx,
         "api_calls": llm_policy.stats.api_calls,
@@ -299,21 +345,39 @@ def run_showdown(
 
     # Chart
     plt.style.use("seaborn-v0_8-whitegrid")
-    fig, ax = plt.subplots(figsize=(8.0, 4.4), dpi=160)
+    fig, ax = plt.subplots(figsize=(8.2, 4.5), dpi=160)
     ordered = summary_df.sort_values("win_rate", ascending=True)
     y = np.arange(len(ordered))
     rates = ordered["win_rate"].to_numpy() * 100.0
     err_lo = np.maximum(0.0, (ordered["win_rate"] - ordered["ci_low"]).to_numpy() * 100.0)
     err_hi = np.maximum(0.0, (ordered["ci_high"] - ordered["win_rate"]).to_numpy() * 100.0)
     cols = [STRATEGY_COLORS.get(s, "#333333") for s in ordered["strategy"]]
-    ax.barh(y, rates, color=cols, height=0.55, edgecolor="#222222", lw=0.8)
+    bars = ax.barh(y, rates, color=cols, height=0.55, edgecolor="#222222", lw=0.8)
     ax.errorbar(rates, y, xerr=[err_lo, err_hi], fmt="none", ecolor="#111111", capsize=4, lw=1.4)
-    ax.axvline(33.33, color="#444444", linestyle="--", lw=1.2)
+    ax.axvline(33.33, color="#444444", linestyle="--", lw=1.2, label="Fair 3-team baseline (33.3%)")
+    for bar, rate, hi, n_m in zip(
+        bars, rates, ordered["ci_high"] * 100.0, ordered["matches"], strict=True
+    ):
+        ax.text(
+            float(hi) + 1.5,
+            bar.get_y() + bar.get_height() / 2.0,
+            f"{rate:.1f}% (n={n_m})",
+            va="center",
+            fontsize=9.5,
+            fontweight="bold",
+        )
     ax.set_yticks(y)
-    ax.set_yticklabels([s.upper() for s in ordered["strategy"]], fontweight="bold")
+    ax.set_yticklabels(
+        [
+            ("PPO-RL" if s == "ppo_rl" else f"LLM ({llm_policy.llm_cfg.model})" if s == "llm_general" else s.title())
+            for s in ordered["strategy"]
+        ],
+        fontweight="bold",
+    )
     ax.set_xlabel("Win Rate (%) with 95% Wilson CI")
-    ax.set_xlim(0, 105)
+    ax.set_xlim(0, 118)
     ax.set_title(f"Final Showdown: PPO-RL vs LLM General vs {bot_name.title()}", fontweight="bold")
+    ax.legend(loc="lower right")
     fig.text(0.5, 0.01, DISCLAIMER, ha="center", fontsize=8.5, color="#666666")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(output_dir / "showdown_winrates.png")

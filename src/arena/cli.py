@@ -13,7 +13,7 @@ from rich.table import Table
 
 from arena import DISCLAIMER, TEAM_NAMES
 from arena.bots import BOT_REGISTRY, make_bot
-from arena.config import load_config
+from arena.config import LLMConfig, load_config
 from arena.llm import LLMGeneralPolicy, run_showdown
 from arena.rl import RLPolicy, evaluate_rl_behavior_and_league, train_ppo
 from arena.sim import NUM_ACTIONS, WardogsSim
@@ -37,8 +37,11 @@ def _resolve_policy(spec: str, device: str = "cpu"):
         return RLPolicy.from_checkpoint(ckpt, device=device, deterministic=True), "ppo_rl"
     if key.lower() == "llm":
         return LLMGeneralPolicy(), "llm_general"
+    if key.lower().startswith("ollama:"):
+        model_name = key[7:]
+        return LLMGeneralPolicy(llm_cfg=LLMConfig(provider="ollama", model=model_name)), f"llm_{model_name}"
     raise typer.BadParameter(
-        f"Unknown policy '{spec}'. Use one of {sorted(BOT_REGISTRY)}, 'rl:<ckpt_path>', or 'llm'."
+        f"Unknown policy '{spec}'. Use one of {sorted(BOT_REGISTRY)}, 'rl:<ckpt_path>', 'llm', or 'ollama:<model>'."
     )
 
 
@@ -256,21 +259,38 @@ def showdown(
     checkpoint: Path = typer.Option(Path("results/checkpoints/ppo_best.pt"), help="Trained PPO checkpoint."),
     best_bot: str = typer.Option("rusher", help="Best scripted bot to enter the showdown."),
     matches_per_perm: int = typer.Option(2, help="Matches per seat perm (6 perms total -> 6*N matches)."),
-    model: str | None = typer.Option(None, help="Override Anthropic model ID."),
+    provider: str = typer.Option("anthropic", help="LLM provider: 'anthropic' or 'ollama'."),
+    model: str | None = typer.Option(None, help="Override LLM model ID (e.g. 'ministral-3:8b' for ollama)."),
+    order_interval: int | None = typer.Option(None, help="Override ticks between LLM briefings."),
     output_dir: Path = typer.Option(Path("results"), help="Output directory."),
 ) -> None:
     """Run final rotated-seat showdown: PPO-RL vs LLM General vs Best Scripted Bot."""
-    if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
+    prov = provider.lower().strip()
+    if prov == "anthropic" and not os.environ.get("ANTHROPIC_API_KEY", "").strip():
         console.print(
             "[bold red]ANTHROPIC_API_KEY is not set.[/bold red] "
-            "Export ANTHROPIC_API_KEY to run the live Anthropic LLM General showdown."
+            "Export ANTHROPIC_API_KEY, or run locally for free with "
+            "[bold]--provider ollama --model ministral-3:8b[/bold]."
         )
         raise typer.Exit(code=1)
 
-    cfg = load_config(overrides={"llm": {"model": model}} if model else None)
+    llm_overrides: dict[str, object] = {"provider": prov}
+    if model:
+        llm_overrides["model"] = model
+    elif prov == "ollama":
+        llm_overrides["model"] = "qwen3:4b"
+    if order_interval is not None:
+        llm_overrides["order_interval"] = order_interval
+
+    cfg = load_config(overrides={"llm": llm_overrides})
     rl_pol = RLPolicy.from_checkpoint(checkpoint, device="cpu", deterministic=True)
     llm_pol = LLMGeneralPolicy(llm_cfg=cfg.llm)
 
+    console.print(
+        f"Running rotated-seat showdown ({matches_per_perm * 6} matches): "
+        f"[bold]PPO-RL[/bold] vs [bold]LLM General ({cfg.llm.provider}:{cfg.llm.model})[/bold] "
+        f"vs [bold]{best_bot.title()}[/bold]..."
+    )
     res = run_showdown(
         rl_policy=rl_pol,
         llm_policy=llm_pol,
@@ -282,9 +302,10 @@ def showdown(
     console.print(res["summary"].to_string(index=False))
     rep = res["llm_report"]
     console.print(
-        f"LLM General ({rep['model']}): {rep['api_calls']} API calls, {rep['cache_hits']} cache hits, "
-        f"{rep['fallbacks']} fallbacks, est. cost ${rep['estimated_cost_usd']:.4f} "
-        f"(${rep['cost_per_match_usd']:.4f}/match)"
+        f"LLM General ({rep['provider']}:{rep['model']}): {rep['api_calls']} calls, "
+        f"{rep['cache_hits']} cache hits, {rep['fallbacks']} fallbacks, "
+        f"{rep['input_tokens']:,} in / {rep['output_tokens']:,} out tokens, "
+        f"est. cost ${rep['estimated_cost_usd']:.4f} (${rep['cost_per_match_usd']:.4f}/match)"
     )
     console.print(f"[dim]{DISCLAIMER}[/dim]")
 

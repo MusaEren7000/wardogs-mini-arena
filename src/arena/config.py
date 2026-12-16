@@ -105,6 +105,7 @@ class RLConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
+    provider: str = "anthropic"
     model: str = "claude-3-5-haiku-latest"
     order_interval: int = 5
     max_tokens: int = 512

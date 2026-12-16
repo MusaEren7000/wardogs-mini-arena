@@ -95,3 +95,48 @@ def test_llm_general_safe_fallback_on_invalid_json(tmp_path: Path) -> None:
     assert acts.shape == (sim.squads_per_team,)
     assert np.all((acts >= 0) & (acts < NUM_ACTIONS))
     assert pol.stats.fallbacks == 1
+
+
+class _FakeOllamaClient:
+    def __init__(self, payload: str) -> None:
+        self.payload = payload
+        self.calls = 0
+
+    def chat(self, **kwargs):  # type: ignore[no-untyped-def]
+        self.calls += 1
+        return {
+            "message": {"content": self.payload},
+            "prompt_eval_count": 290,
+            "eval_count": 88,
+        }
+
+
+def test_llm_general_ollama_provider_parses_structured_json(tmp_path: Path) -> None:
+    valid_json = json.dumps(
+        {
+            "orders": [
+                {"squad_id": i, "action": "MOVE_HOT_ZONE" if i < 4 else "FLANK_ENEMY_A"}
+                for i in range(6)
+            ],
+            "rationale": "Seize Hot Zone with four squads while flanking Enemy A.",
+        }
+    )
+    client = _FakeOllamaClient(valid_json)
+    llm_cfg = LLMConfig(
+        provider="ollama",
+        model="ministral-3:8b",
+        cache_dir=str(tmp_path / "ollama_cache"),
+    )
+    pol = LLMGeneralPolicy(llm_cfg=llm_cfg, client=client, enable_cache=True)
+    sim = WardogsSim(cfg=load_config(), seed=5)
+    pol.reset(team_id=0, seed=5)
+    acts = pol.act(sim, team_id=0)
+
+    assert acts[0] == int(Action.MOVE_HOT_ZONE)
+    assert acts[5] == int(Action.FLANK_ENEMY_A)
+    assert pol.stats.api_calls == 1
+    assert pol.stats.fallbacks == 0
+    assert pol.stats.input_tokens == 290
+    assert pol.stats.output_tokens == 88
+    assert pol.stats.estimated_cost_usd == 0.0
+

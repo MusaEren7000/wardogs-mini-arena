@@ -87,7 +87,8 @@ rl:
   eval_matches: 18          # Matches per opponent lineup during periodic eval
 
 llm:
-  model: "claude-3-5-haiku-latest" # Cheap, fast default Anthropic model
+  provider: "anthropic"            # "anthropic" (ANTHROPIC_API_KEY) or "ollama" (free local GPU)
+  model: "claude-3-5-haiku-latest" # Cheap default Anthropic model (or e.g. "ministral-3:8b" for ollama)
   order_interval: 5         # Query LLM general once every N ticks
   max_tokens: 512
   temperature: 0.2
