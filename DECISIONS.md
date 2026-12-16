@@ -1,66 +1,60 @@
-# Design Decisions Log (`DECISIONS.md`)
+# Design Decisions (`DECISIONS.md`)
 
-Every non-obvious modeling, algorithmic, and engineering choice is logged here so it can be explained clearly in technical discussions and interviews.
+Log of the main modeling, RL, and engineering choices in this project.
 
 ---
 
-## D01 — Squad-Level Vectorized Simulation in NumPy
-- **What:** Model 3 teams × 6 squads × 5 players (90 players total) using flat NumPy arrays of shape `(18,)` / `(18, 2)` rather than 90 individual player objects.
-- **Why:** Keeps per-match headless runtime around a few milliseconds on CPU (making 1,000-match tournaments and 300k+ step RL rollouts practical on a laptop) while preserving the key macro-tactical dynamics: zone presence, economy, flanking, fortification, and third-partying.
-- **Alternatives:** Entity-level Python objects (10–30× slower, harder to batch for RL); Cython/Rust backend (premature complexity for a Python portfolio project).
+## D01. Squad-Level Vectorized Simulation in NumPy
+- **What:** Model 3 teams × 6 squads × 5 players (90 players total) using flat NumPy arrays of shape `(18,)` / `(18, 2)` rather than 90 Python player objects.
+- **Why:** Keeps headless match time around ~53 ms on CPU so 1,000+ match tournaments and 600k-step RL training are practical on a single laptop while preserving zone control, economy, flanking, fortification, and third-partying.
+- **Alternatives:** Per-player Python objects (much slower and harder to vectorize); Cython/Rust backend (unnecessary complexity here).
 
-## D02 — Equilateral Perimeter HQ Spawns + Seat Rotation
-- **What:** Place the 3 team HQs at equidistant points on a circle of radius 12 cells around the 32×32 map center `(15.5, 15.5)`, randomize the Control Zone inside `[6, 22]²`, and rotate team seats across all 6 permutations of `(Red, Blue, Green)` in tournaments.
-- **Why:** Even tiny grid-rounding differences or RNG ordering biases can create 1–2% positional advantage. Rotating seats removes spawn/index bias so win-rate differences reflect genuine strategy.
-- **Alternatives:** Random HQ placement per match (higher variance, slower CI convergence); fixed seats (vulnerable to positional bias).
+## D02. Equilateral Perimeter HQs + Seat Rotation
+- **What:** Place the 3 HQs at equidistant points on a circle of radius 12 cells around map center `(15.5, 15.5)`, randomize the Control Zone inside `[6, 22]^2`, and rotate team seats across all 6 permutations of `(Red, Blue, Green)` in tournaments.
+- **Why:** Even small grid-rounding or RNG ordering differences can create 1-2% positional bias. Rotating seats isolates strategy quality from spawn location.
+- **Alternatives:** Random HQ placement per match (higher variance); fixed seats (vulnerable to spawn bias).
 
-## D03 — Team-Relative Enemy Actions & Observations (Symmetry for Parameter Sharing)
-- **What:** Actions `FLANK_ENEMY_A` and `FLANK_ENEMY_B` target `(team + 1) % 3` and `(team + 2) % 3` rather than hardcoded "Red/Blue/Green", and observations encode "own team", "enemy A", and "enemy B" in relative order.
-- **Why:** In multi-agent PPO with parameter sharing, one neural network controls all 6 squads on a team—and during self-play, controls squads on *any* of the 3 teams. Absolute team IDs would break equivariance and force the policy to memorize 3 separate color conventions.
-- **Alternatives:** One-hot team ID + absolute enemy actions (3× worse sample efficiency, brittle across seat rotations).
+## D03. Team-Relative Observations & Enemy Actions
+- **What:** `FLANK_ENEMY_A` and `FLANK_ENEMY_B` target `(team + 1) % 3` and `(team + 2) % 3` instead of absolute Red/Blue/Green indices, and observations encode own team, enemy A, and enemy B in the same relative order.
+- **Why:** A single parameter-shared neural network controls all 6 squads on any seat during self-play. Absolute team IDs break equivariance and hurt sample efficiency.
+- **Alternatives:** One-hot team IDs with absolute enemy actions (forces the network to relearn the same logic three times).
 
-## D04 — Lanchester-Style Probabilistic Combat with Three-Way Crossfire Penalty
-- **What:** Squads within `combat_range` exchange vectorized Lanchester-style fire scaled by alive count, loadout tier, terrain cover, and fortification. Squads simultaneously engaged by *both* enemy teams suffer a `crossfire_penalty` (25% defense reduction).
-- **Why:** Captures both concentration of force (Lanchester's Square Law intuition: focusing fire beats trickling in) and Wardogs' signature three-team "third-partying" dynamic—jumping an already-fighting team is mathematically rewarded.
-- **Alternatives:** Pure deterministic attrition (no tactical variance, easily exploited by brittle scripts); pairwise 1v1 duel resolution (misses 3-way crossfire dynamics).
+## D04. Lanchester-Style Probabilistic Combat with Crossfire Penalty
+- **What:** Squads within `combat_range` exchange vectorized Lanchester-style fire scaled by alive count, loadout tier, terrain cover, and fortification, with binomial casualty draws. Squads attacked by both enemy teams simultaneously take a 25% defense penalty (`crossfire_penalty`).
+- **Why:** Captures concentration of force (Lanchester's Square Law) and rewards third-partying an already-engaged opponent.
+- **Alternatives:** Deterministic attrition (brittle, easily gamed by scripts); 1v1 pairwise duel resolution (misses 3-way crossfire).
 
-## D05 — Economy Invariant via Graceful Tier Downgrade
-- **What:** Each squad tracks a shared cash pool initialized at `5 × $10,000 = $50,000`. Buying a loadout or respawning checks cash and automatically downgrades `Heavy → Medium → Light → Basic ($0)` if broke, guaranteeing `cash >= 0` at all times.
-- **Why:** Models Wardogs' "broke players get stuck with cheap kits" penalty without crashing or permitting debt exploits, while keeping the economy invariant strictly testable.
-- **Alternatives:** Allowing negative cash/debt (removes real economic punishment); preventing respawn when broke (can stall matches into deadlocks).
+## D05. Non-Negative Cash Invariant via Graceful Tier Downgrade
+- **What:** Each squad starts with `5 × $10,000 = $50,000`. On respawn or resupply, if cash is too low for the desired loadout, the kit automatically steps down `Heavy -> Medium -> Light -> Basic ($0)`, keeping `cash >= 0`.
+- **Why:** Models the penalty of going broke without allowing debt exploits or deadlocking matches when a squad wipes at `$0`.
+- **Alternatives:** Allowing negative cash (weakens economic pressure); blocking respawn when broke (causes stale matches).
 
-## D06 — CleanRL-Style Single-File PPO Instead of Stable-Baselines3 + SuperSuit
-- **What:** Implement PPO with parameter sharing, team-shared rewards + local shaping, and a self-play + scripted-bot league in a clean, readable PyTorch module (`src/arena/rl/ppo.py`) rather than wrapping PettingZoo in SuperSuit + Stable-Baselines3.
-- **Why:**
-  1. **Zero heavy extra dependencies** (uses already-installed PyTorch + CUDA directly, avoiding SB3/SuperSuit version friction with NumPy 2.x and PettingZoo).
-  2. **Native 3-team league & self-play**: SB3 expects a fixed single-agent Gym env, making dynamic opponent sampling (mixing scripted bots + past RL policy snapshots on teams 1 & 2) awkward. In a CleanRL loop, stepping all 3 teams natively takes ~20 lines of crystal-clear code.
-  3. **Interview explainability**: Every line of GAE, clipped surrogate loss, entropy bonus, and value loss is visible and learnable.
-- **Alternatives:** Stable-Baselines3 + SuperSuit `pettingzoo_env_to_vec_env_v1` (good for standard single-policy co-op, awkward for asymmetric 3-team leagues against heterogeneous scripted bots).
+## D06. CleanRL-Style Single-File PPO Instead of SB3 + SuperSuit
+- **What:** Implemented PPO with parameter sharing and a self-play + scripted-bot league directly in PyTorch (`src/arena/rl/ppo.py`) instead of wrapping PettingZoo with SuperSuit + Stable-Baselines3.
+- **Why:** Avoids extra RL wrapper dependencies, makes dynamic 3-team league sampling (mixing scripted bots with past RL snapshots on seats 1 and 2) straightforward, and keeps GAE, clipping, and value loss completely transparent.
+- **Alternatives:** Stable-Baselines3 + SuperSuit (convenient for standard cooperative tasks, awkward for asymmetric 3-team leagues).
 
-## D07 — PettingZoo `ParallelEnv` Interface Alongside Fast Vectorized Engine
-- **What:** Expose a standard PettingZoo `ParallelEnv` (`src/arena/env/wardogs_env.py`) with 18 squad agents (`team_{0..2}_squad_{0..5}`), validated with PettingZoo's API test, while keeping the simulation core pure NumPy.
-- **Why:** Ensures standard MARL interoperability (any external PettingZoo trainer can plug right in) without paying Python-dict serialization overhead during 1,000-match bot tournaments.
-- **Alternatives:** Putting simulation logic directly inside `ParallelEnv` (couples engine to PettingZoo dict overhead, slows headless tournaments by 3–5×).
+## D07. PettingZoo `ParallelEnv` Alongside the Fast NumPy Core
+- **What:** Exposed a standard PettingZoo `ParallelEnv` (`src/arena/env/wardogs_env.py`, validated with `parallel_api_test`) while keeping simulation logic inside `WardogsSim`.
+- **Why:** External MARL libraries can plug into the standard PettingZoo interface without slowing down headless tournaments with per-tick Python dict overhead.
+- **Alternatives:** Putting simulation logic directly inside `ParallelEnv` (3-5× slower for headless tournaments).
 
-## D08 — Structured JSON Orders with Pydantic Validation + Safe Fallback for the LLM General
-- **What:** Every `N=5` ticks, compress the 32×32 map into a compact tactical briefing (~350 tokens) and ask the Anthropic model for per-squad discrete orders + a one-sentence rationale, validated via Pydantic. On malformed JSON, invalid action names, or API errors, fall back gracefully to a safe rule-based heuristic and log the fallback rate.
-- **Why:** Calling an LLM every tick is slow and expensive; calling every 5 ticks mirrors a real commander issuing high-level squad orders while squads execute between briefings. Caching by `(model, prompt_hash)` keeps repeated evaluation reproducible and cheap.
-- **Alternatives:** Free-form text parsing (fragile); per-tick per-squad LLM calls (30× higher token cost and latency).
+## D08. Structured JSON Orders + Pydantic Validation + Safe Fallback
+- **What:** Every 5 ticks, serialize the battlefield into a ~300-token briefing and ask the LLM for per-squad discrete orders plus a one-sentence rationale, validated via Pydantic (`GeneralOrders`). Malformed JSON or API errors trigger a rule-based fallback and increment the fallback counter.
+- **Why:** Calling an LLM every tick is too slow and expensive; 5-tick intervals act like high-level commander orders while caching by prompt hash keeps repeated runs free and deterministic.
+- **Alternatives:** Regex parsing of free-form text (fragile); per-tick per-squad LLM calls (30× higher latency and token cost).
 
-## D09 — Zero-Sum Terminal Win Bonus + Relative Score-Delta Shaping for 3-Team RL
-- **What:** Every squad on team `t` receives team-shared reward `0.06 * Δscore_t - 0.03 * max(Δscore_enemy) + 0.006 * kills_t - 0.005 * deaths_t`, plus a zero-sum terminal bonus (`+5.0` for winning, `-2.5` for losing).
-- **Why:** In 3-team games, naive kill rewards produce passive farming or suicidal brawling. Subtracting the *leading* enemy's score delta teaches the RL agent to deny whoever is closest to 100 points, while the `+5.0 / -2.5` terminal signal ensures winning the match outweighs intermediate shaping.
-- **Alternatives:** Pure sparse terminal reward `+1 / 0` (slower convergence across 50–100 tick horizons); per-squad private kill reward (induces greedy selfish behavior that abandons the Control Zone).
+## D09. Zero-Sum Terminal Win Bonus + Relative Score-Delta Reward
+- **What:** Team reward combines `0.08 * Δscore_t - 0.04 * max(Δscore_enemy) + 0.005 * kills - 0.004 * deaths`, plus a zero-sum terminal win/loss bonus (`+5.0` win, `-2.5` loss).
+- **Why:** Subtracting the leading enemy's score gain teaches the agent to deny whichever opponent is closest to 100 points, while the terminal bonus keeps winning above intermediate shaping.
+- **Alternatives:** Pure sparse `+1 / 0` terminal reward (very slow credit propagation over 50-100 ticks); private per-squad kill rewards (encourages abandoning the zone).
 
-## D10 — Diagnosing and Fixing First PPO Run (Per-Squad Credit Assignment + CPU Snapshots + Deterministic Eval)
-- **What:** After our initial 300k-step PPO run reached 94.4% win rate vs Random but only 3.4% in the scripted-bot league, we diagnosed three bottlenecks: (1) only 48 gradient updates (`rollout_steps=64` with LR decaying to 0 too early), (2) purely team-shared rewards caused severe multi-agent credit assignment ambiguity across 6 squads, and (3) evaluating stochastically injected ~15% random action noise (`BUY_LIGHT` / `MOVE_HQ`) mid-match. We updated PPO to add minimal objective-aligned per-squad shaping (Hot/Outer Zone presence + zone approach delta, with zero hand-coded loadout or third-party rewards so those stay emergent), kept tiny self-play snapshot policies on CPU to avoid PCIe overhead, increased to ~195 updates (`600k` squad-steps, `rollout_steps=32`), and used greedy argmax evaluation (`deterministic=True`).
-- **Why:** Fixes multi-agent credit assignment and sample efficiency while keeping tactical discoveries (loadout economy, fortification, entry timing, third-partying) genuinely emergent from the win objective.
-- **Alternatives:** Behavior cloning / imitation warm-start from Rusher (rejected because we want RL to discover strategy from scratch, not imitate a script).
+## D10. Fixing the First PPO Run (Credit Assignment, CPU Snapshots, Greedy Eval)
+- **What:** My first 300k-step PPO run reached 94.4% win rate vs Random but only 3.4% in the scripted-bot league. I diagnosed three causes: only 48 gradient updates (LR decayed to 0 too early), purely team-shared rewards causing credit-assignment noise across 6 squads, and stochastic eval injecting ~15% random action noise mid-fight. I added minimal objective-aligned per-squad shaping (Hot/Outer presence + zone approach delta, with no loadout or flanking shaping), moved tiny self-play snapshots to CPU to avoid PCIe overhead, trained for 600k squad-steps (~195 updates), and switched eval to greedy argmax (`deterministic=True`).
+- **Why:** Solved multi-agent credit assignment and jumped league win rate from 3.4% to 66.3% while keeping loadout choices and flanking emergent.
+- **Alternatives:** Behavior cloning from `Rusher` (rejected because I wanted PPO to learn strategy from scratch).
 
-## D11 — Dual LLM Backend: Anthropic SDK + Local Ollama Structured Output
-- **What:** Keep Anthropic Messages API (`ANTHROPIC_API_KEY`) as the default cloud backend in `LLMGeneralPolicy`, and add an optional `--provider ollama` backend using Ollama's native JSON-schema constrained decoding (`format=GeneralOrders.model_json_schema()`) validated by the exact same Pydantic `GeneralOrders` model.
-- **Why:** Enables reproducible, \$0-cost live LLM General showdowns locally on a consumer GPU (RTX 3060 12 GB running `ministral-3:8b`) with zero API rate limits while preserving cloud Anthropic compatibility.
-- **Alternatives:** Free-tier cloud APIs with aggressive per-minute rate limits (slows down 12-match rotated-seat showdowns); paid API only (blocks zero-cost local reproduction).
-
-
-
+## D11. Dual LLM Backend: Anthropic SDK + Local Ollama
+- **What:** Kept the Anthropic Messages API (`ANTHROPIC_API_KEY`) as the default cloud backend and added `--provider ollama` (`format="json"`, `think=False`) validated by the same Pydantic `GeneralOrders` schema.
+- **Why:** Lets anyone run live 12-match LLM showdowns locally on a consumer GPU (RTX 3060) for `$0` with zero rate limits while keeping Anthropic support ready for frontier-model runs.
+- **Alternatives:** Paid cloud API only (blocks free local reproduction).

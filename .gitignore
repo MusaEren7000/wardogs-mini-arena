@@ -11,6 +11,6 @@ __pycache__/
 .env
 .llm_cache/
 
-# Large checkpoints (keep summary results & lightweight assets tracked if desired)
+# Large model checkpoints and raw replays
 results/checkpoints/*.pt
 results/replays/*.json

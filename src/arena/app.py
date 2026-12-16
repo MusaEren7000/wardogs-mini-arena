@@ -37,7 +37,6 @@ DEFAULT_CKPT = RESULTS_DIR / "checkpoints" / "ppo_best.pt"
 
 st.set_page_config(
     page_title="Wardogs Mini-Arena",
-    page_icon="🎯",
     layout="wide",
 )
 
@@ -195,7 +194,7 @@ def _render_frame_figure(replay: dict[str, Any], frame_idx: int) -> plt.Figure:
 
 
 def main() -> None:
-    st.title("🎯 Wardogs Mini-Arena")
+    st.title("Wardogs Mini-Arena")
     st.caption(DISCLAIMER)
 
     strategy_options = list(BOT_REGISTRY.keys())
@@ -217,7 +216,7 @@ def main() -> None:
         reloc_interval = st.slider("Zone Relocate Interval (ticks)", 10, 60, 25, step=5)
         hot_mult = st.slider("Hot Zone Multiplier (score & cash)", 1.0, 3.0, 2.0, step=0.5)
 
-        run_btn = st.button("▶ Simulate Match", type="primary", use_container_width=True)
+        run_btn = st.button("Simulate Match", type="primary", use_container_width=True)
         if any(s.startswith("ollama:") for s in (red_strat, blue_strat, green_strat)):
             st.info("Local Ollama team selected: match will take ~25–60s on GPU.")
 
@@ -239,7 +238,7 @@ def main() -> None:
             st.session_state["sim_ms"] = (time.perf_counter() - t0) * 1000.0
             st.session_state["tick_idx"] = len(replay["frames"]) - 1
 
-    tab_live, tab_bench = st.tabs(["🗺️ Interactive Match Viewer", "📊 Tournament & RL Benchmarks"])
+    tab_live, tab_bench = st.tabs(["Match Viewer", "Tournament & RL Benchmarks"])
 
     with tab_live:
         replay = st.session_state["replay"]
@@ -259,7 +258,7 @@ def main() -> None:
         # Playback controls
         c_slider, c_play = st.columns([4, 1])
         with c_play:
-            animate = st.button("🎬 Animate", use_container_width=True)
+            animate = st.button("Animate", use_container_width=True)
         with c_slider:
             tick_idx = st.slider(
                 "Scrub Match Timeline (tick)",
@@ -340,13 +339,13 @@ def main() -> None:
             st.line_chart(cash_df, color=list(TEAM_HEX))
 
         # Optional GIF export
-        if st.button("💾 Export 1080×1080 LinkedIn GIF"):
+        if st.button("Export 1080x1080 GIF"):
             out_gif = RESULTS_DIR / f"streamlit_seed_{replay['meta']['seed']}.gif"
             with st.spinner("Rendering 1080×1080 animated GIF (~15–20s)..."):
                 render_replay_gif(replay, out_gif, size_px=1080)
             st.success(f"Saved to `{out_gif}`")
             st.download_button(
-                "⬇ Download GIF",
+                "Download GIF",
                 data=out_gif.read_bytes(),
                 file_name=out_gif.name,
                 mime="image/gif",
